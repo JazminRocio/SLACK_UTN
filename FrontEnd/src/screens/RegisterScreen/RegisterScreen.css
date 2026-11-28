@@ -1,0 +1,113 @@
+.register-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 20px;
+  background: var(--surface);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.register-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.register-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.register-icon {
+  display: block;
+  width: auto;
+  height: 26px;
+  margin: 0 auto 16px;
+}
+
+.register-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.75rem, 2.4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.register-subtitle {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.register-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.register-footer p {
+  margin: 0;
+}
+
+.register-footer p + p {
+  margin-top: 8px;
+}
+
+.register-footer a {
+  border-radius: 2px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-footer a:hover {
+  text-decoration: underline;
+}
+
+.register-footer a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.register-footer__hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* Desktop grande */
+@media (min-width: 1024px) {
+  .register-card {
+    max-width: 460px;
+  }
+
+  .register-title {
+    font-size: 48px;
+    line-height: 1.08;
+  }
+}
+
+/* Móvil */
+@media (max-width: 480px) {
+  .register-screen {
+    align-items: flex-start;
+    padding: 24px 20px 32px;
+  }
+
+  .register-title {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .register-footer a {
+    transition: none;
+  }
+}
