@@ -3,9 +3,9 @@ import { Link } from 'react-router'
 import useForm from '../../hooks/useform.jsx'
 import useRequest from '../../hooks/useRequest.jsx'
 import { register } from '../../services/authService.js'
+import AuthCard from '../../components/AuthCard/AuthCard.jsx'
 import AuthForm from '../../components/AuthForm/AuthForm.jsx'
 import Alert from '../../components/Alert/Alert.jsx'
-import './RegisterScreen.css'
 
 function RegisterScreen() {
     const initial_state = { name: '', email: '', password: '' }
@@ -78,45 +78,32 @@ function RegisterScreen() {
     }
 
     return (
-        <main className="register-screen">
-            <section className="register-card" aria-labelledby="register-title">
-                <header className="register-header">
-                    <img
-                        className="register-icon"
-                        src="https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg"
-                        alt="Slack"
-                        title="Slack"
-                        height="26"
-                    />
-                    <h1 className="register-title" id="register-title">
-                        Crear tu cuenta
-                    </h1>
-                    <p className="register-subtitle">
-                        Es gratis y solo te tomará un minuto.
-                    </p>
-                </header>
-
-                <AuthForm
-                    fields={fields}
-                    values={formState}
-                    onChange={handleChangeInput}
-                    onSubmit={handleSubmit}
-                    loading={loading}
-                    submitLabel="Registrarse"
-                    loadingLabel="Creando cuenta…"
-                    feedback={feedback}
-                />
-
-                <footer className="register-footer">
+        <AuthCard
+            icon="https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg"
+            title="Crear tu cuenta"
+            subtitle="Es gratis y solo te tomará un minuto."
+            footer={
+                <>
                     <p>
                         ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
                     </p>
-                    <p className="register-footer__hint">
+                    <p className="auth-card__footer-hint">
                         Te enviaremos un correo para verificar tu cuenta.
                     </p>
-                </footer>
-            </section>
-        </main>
+                </>
+            }
+        >
+            <AuthForm
+                fields={fields}
+                values={formState}
+                onChange={handleChangeInput}
+                onSubmit={handleSubmit}
+                loading={loading}
+                submitLabel="Registrarse"
+                loadingLabel="Creando cuenta…"
+                feedback={feedback}
+            />
+        </AuthCard>
     )
 }
 

@@ -61,5 +61,42 @@ export async function register(username, email, password) {
     return response_body
 }
 
+/*
+Verificacion del email: el token llega por query string desde el mail
+y se lo enviamos al backend en la URL
+*/
+export async function verifyEmail(verification_token) {
+    const response_http = await fetch(
+        API_URL + '/api/auth/verify-email/' + encodeURIComponent(verification_token)
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        const error = new Error(response_body.message || 'No pudimos verificar tu email')
+        error.status = response_body.status
+        throw error
+    }
+
+    return response_body
+}
+
+/*
+Reenvio del correo de verificacion: el email va en la URL del endpoint
+*/
+export async function resendVerificationEmail(email) {
+    const response_http = await fetch(
+        API_URL + '/api/auth/verify-email/' + encodeURIComponent(email) + '/resend'
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message || 'No pudimos reenviar el correo')
+    }
+
+    return response_body
+}
+
 
 export default login

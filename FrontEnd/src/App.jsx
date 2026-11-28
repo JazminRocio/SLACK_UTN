@@ -3,6 +3,8 @@ import AuthMiddleware from "./Middlewares/AuthMiddleware.jsx";
 import HomeScreen from "./screens/HomeScreen/HomeScreen.jsx";
 import LoginScreen from "./screens/LoginScreen/LoginScreen.jsx";
 import RegisterScreen from "./screens/RegisterScreen/RegisterScreen.jsx";
+import ResendEmailVerificationScreen from "./screens/ResendEmailVerificationScreen/ResendEmailVerificationScreen.jsx";
+import VerifyEmailScreen from "./screens/VerifyEmailScreen/VerifyEmailScreen.jsx";
 import { Route, Routes } from "react-router";
 
 const App = () => {
@@ -15,6 +17,8 @@ const App = () => {
       </Route>
       <Route path='/login' element={<LoginScreen />} />
       <Route path='/register' element={<RegisterScreen />} />
+      <Route path='/verify-email' element={<VerifyEmailScreen />} />
+      <Route path='/resend-email-verification' element={<ResendEmailVerificationScreen />} />
     </Routes>
   )
 }

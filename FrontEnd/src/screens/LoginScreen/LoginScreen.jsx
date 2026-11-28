@@ -1,31 +1,31 @@
-import React, { useState } from 'react'
+import React, { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router'
 import useForm from '../../hooks/useform.jsx'
-import login from '../../services/authService.js'
 import useRequest from '../../hooks/useRequest.jsx'
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router'
+import login from '../../services/authService.js'
+import AuthCard from '../../components/AuthCard/AuthCard.jsx'
+import AuthForm from '../../components/AuthForm/AuthForm.jsx'
+import Alert from '../../components/Alert/Alert.jsx'
 
 function LoginScreen() {
-
     const initial_state = { email: '', password: '' }
     const { formState, handleChangeInput } = useForm(initial_state)
-
     const { loading, response, error, sendRequest } = useRequest()
-
     const navigate = useNavigate()
 
     async function handleSubmit(event) {
         event.preventDefault()
+
+        if (loading) {
+            return
+        }
+
         sendRequest(
             () => login(formState.email, formState.password)
         )
-        console.log('Usuario intenta iniciar sesion', formState)
     }
-    /* Los efectos sirven para controlar la recarga/ejecucion de una funcion */
-    /*En este caso cuando la response cambie/llegue: 
-    - Guardar en localStorage el auth_token (para que lo podamos seguir usando)
-    - voy a redirecionar a home
-   */
+
+    /* Cuando llega la respuesta guardamos el token y redirigimos al home */
     useEffect(
         () => {
             if (response && response.data) {
@@ -33,43 +33,78 @@ function LoginScreen() {
                 navigate('/')
             }
         },
-        [response]
+        [response, navigate]
     )
 
+    const showError = Boolean(error) && !loading
+    const showSuccess = Boolean(response) && !loading
+    const feedbackId = 'login-feedback'
+
+    const fields = [
+        {
+            name: 'email',
+            label: 'Email',
+            type: 'email',
+            placeholder: 'nombre@empresa.com',
+            autoComplete: 'email',
+            inputMode: 'email',
+            required: true,
+            describedBy: showError ? feedbackId : undefined,
+        },
+        {
+            name: 'password',
+            label: 'Contraseña',
+            type: 'password',
+            placeholder: 'Tu contraseña',
+            autoComplete: 'current-password',
+            required: true,
+            describedBy: showError ? feedbackId : undefined,
+        },
+    ]
+
+    let feedback = null
+
+    if (showError) {
+        feedback = (
+            <Alert id={feedbackId} variant="error" title="No pudimos iniciar sesión">
+                {error}
+            </Alert>
+        )
+    } else if (showSuccess) {
+        feedback = (
+            <Alert variant="success" title="Inicio de sesión exitoso">
+                Redirigiendo a tu espacio de trabajo…
+            </Alert>
+        )
+    }
+
     return (
-        <div>
-            <h1>Iniciar sesion</h1>
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor='email'> Email </label>
-                    <input name='email' id='email' type='email' value={formState.email} onChange={handleChangeInput} ></input>
-                </div>
-                <div>
-                    <label htmlFor='password'> Password </label>
-                    <input
-                        name='password'
-                        id='password'
-                        type='password'
-                        value={formState.password}
-                        onChange={handleChangeInput}>
-
-                    </input>
-                </div>
-                {
-                    error && !loading && <span style={{ color: 'red' }}> ERROR {error} </span>
-                }
-                {
-                    loading
-                        ? <button type='submit' disabled={true}>Cargando...</button>
-                        : <button type='submit'>Iniciar sesion</button>
-                }
-
-                {
-                    response && !loading && <span style={{ color: 'greenyellow' }}> Inicio de sesion exitosa </span>
-                }
-
-            </form>
-        </div>
+        <AuthCard
+            icon="https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg"
+            title="Iniciar sesión"
+            subtitle="Ingresá a tu espacio de trabajo."
+            footer={
+                <>
+                    <p>
+                        ¿No tienes cuenta? <Link to="/register">Registrate</Link>
+                    </p>
+                    <p>
+                        ¿No verificaste tu email? <Link to="/resend-email-verification">Reenviar correo</Link>
+                    </p>
+                </>
+            }
+        >
+            <AuthForm
+                fields={fields}
+                values={formState}
+                onChange={handleChangeInput}
+                onSubmit={handleSubmit}
+                loading={loading}
+                submitLabel="Iniciar sesión"
+                loadingLabel="Ingresando…"
+                feedback={feedback}
+            />
+        </AuthCard>
     )
 }
 
