@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema(
         email_verficado: {
             type: Boolean,
             default: false
+        },
+        password_reset_version: {
+            type: Number,
+            default: 0
         }
     }
 )

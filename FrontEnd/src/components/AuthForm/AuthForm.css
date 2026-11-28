@@ -79,6 +79,28 @@
   line-height: 1.4;
 }
 
+.auth-form__secondary {
+  margin-top: -4px;
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.auth-form__secondary a {
+  border-radius: 2px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-form__secondary a:hover {
+  text-decoration: underline;
+}
+
+.auth-form__secondary a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .auth-form__submit {
   display: inline-flex;
   align-items: center;

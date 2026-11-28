@@ -18,6 +18,7 @@ import user_repository from "../repositories/user.repository.js"
 import { compareHash, generateHash } from "../utils/bcrypt.util.js"
 import ServerError from "../utils/error.util.js"
 import { buildVerifyEmailTemplate } from "../utils/email-templates/verifyEmail.template.js"
+import { buildResetPasswordTemplate } from "../utils/email-templates/resetPassword.template.js"
 import jwt from 'jsonwebtoken'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -213,4 +214,120 @@ export async function resendVerificationEmail(email) {
     }
 
     return 'Se enviará un mail con los pasos para verificar en caso de que esta cuenta sea real'
+}
+
+/*
+    Genera un token nuevo y envia el correo para restablecer la contraseña.
+    El token incluye la version del restablecimiento para que solo pueda
+    usarse una vez: al cambiar la contraseña incrementamos esa version.
+*/
+async function sendPasswordResetEmail(email, password_reset_version) {
+    const reset_token = jwt.sign(
+        {
+            email: email,
+            type: 'password_reset',
+            password_reset_version: password_reset_version
+        },
+        ENVIROMENT.JWT_SECRET_KEY,
+        {
+            expiresIn: '1h' //expira en 1 hora
+        }
+    )
+
+    //El link apunta al frontend y le pasamos el token por query string
+    const frontend_url = ENVIROMENT.URL_FRONTEND.replace(/\/+$/, '')
+    const reset_password_url = `${frontend_url}/reset-password?reset_token=${encodeURIComponent(reset_token)}`
+
+    await mailer_transporter.sendMail(
+        {
+            to: email,
+            from: ENVIROMENT.GMAIL_USER,
+            subject: 'Restablecé tu contraseña',
+            text: `Restablecé tu contraseña abriendo este enlace: ${reset_password_url}`,
+            html: buildResetPasswordTemplate({ reset_url: reset_password_url })
+        }
+    )
+}
+
+/*
+    Solicitud de restablecimiento de contraseña.
+    La respuesta es ambigua a proposito: no revelamos si la cuenta existe
+    o si esta desactivada.
+*/
+export async function forgotPassword(email) {
+    if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
+        throw new ServerError('Email is incorrect', 400)
+    }
+
+    const user_found = await user_repository.getUserByEmail(email)
+
+    //Solo enviamos el correo cuando corresponde
+    if (user_found && user_found.activo) {
+        await sendPasswordResetEmail(email, user_found.password_reset_version ?? 0)
+    }
+
+    return 'Si la cuenta existe, te enviamos un mail con los pasos para restablecer tu contraseña'
+}
+
+/*
+    Restablecimiento de contraseña a partir del token que llega desde el
+    link del correo y la nueva contraseña enviada por el cliente.
+*/
+export async function resetPassword({ reset_token, new_password }) {
+    if (!reset_token || typeof reset_token !== 'string') {
+        throw new ServerError('El token de restablecimiento es obligatorio', 400)
+    }
+
+    if (!new_password || typeof new_password !== 'string') {
+        throw new ServerError('La nueva contraseña es obligatoria', 400)
+    }
+
+    if (new_password.length < 8) {
+        throw new ServerError('La contraseña debe tener al menos 8 caracteres', 400)
+    }
+
+    //Verificar el token (si expiro o es invalido, jwt.verify lanza un error)
+    let payload
+    try {
+        payload = jwt.verify(
+            reset_token,
+            ENVIROMENT.JWT_SECRET_KEY
+        )
+    }
+    catch (error) {
+        throw new ServerError('El enlace para restablecer la contraseña es inválido o expiró', 400)
+    }
+
+    //Solo aceptamos tokens generados por forgotPassword
+    if (!payload || payload.type !== 'password_reset' || !payload.email) {
+        throw new ServerError('El enlace para restablecer la contraseña es inválido o expiró', 400)
+    }
+
+    const user_found = await user_repository.getUserByEmail(payload.email)
+
+    if (!user_found) {
+        throw new ServerError('Usuario no encontrado', 404)
+    }
+
+    if (!user_found.activo) {
+        throw new ServerError('Usuario desactivado de la plataforma, contactate con soporte si consideras que este es un error', 403)
+    }
+
+    //Si la version no coincide, el token ya fue usado
+    if ((user_found.password_reset_version ?? 0) !== payload.password_reset_version) {
+        throw new ServerError('El enlace para restablecer la contraseña ya fue utilizado o expiró', 400)
+    }
+
+    const password_hash = await generateHash(new_password)
+
+    await user_repository.updateById(
+        user_found._id,
+        {
+            password: password_hash,
+            //Incrementamos la version para invalidar este token
+            password_reset_version: (user_found.password_reset_version ?? 0) + 1
+        }
+    )
+
+    return 'Contraseña actualizada exitosamente'
 }

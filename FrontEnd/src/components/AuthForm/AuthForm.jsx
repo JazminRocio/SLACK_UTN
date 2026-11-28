@@ -15,6 +15,7 @@ function AuthForm({
     submitLabel = 'Continuar',
     loadingLabel = 'Cargando...',
     feedback = null,
+    secondaryAction = null,
 }) {
     return (
         <form className="auth-form" onSubmit={onSubmit} aria-busy={loading}>
@@ -58,6 +59,10 @@ function AuthForm({
                     </div>
                 )
             })}
+
+            {secondaryAction && (
+                <div className="auth-form__secondary">{secondaryAction}</div>
+            )}
 
             <button
                 className="auth-form__submit"

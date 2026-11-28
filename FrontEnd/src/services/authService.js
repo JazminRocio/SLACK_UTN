@@ -98,5 +98,60 @@ export async function resendVerificationEmail(email) {
     return response_body
 }
 
+/*
+Solicitud de restablecimiento de contraseña: el backend responde siempre
+de forma ambigua para no revelar si la cuenta existe.
+*/
+export async function forgotPassword(email) {
+    const response_http = await fetch(
+        API_URL + '/api/auth/forgot-password',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': "application/json"
+            },
+            body: JSON.stringify({
+                email: email
+            })
+        }
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message || 'No pudimos enviar el correo')
+    }
+
+    return response_body
+}
+
+/*
+Restablecimiento de contraseña: enviamos el token que llego por query string
+desde el mail junto con la nueva contraseña.
+*/
+export async function resetPassword(reset_token, new_password) {
+    const response_http = await fetch(
+        API_URL + '/api/auth/reset-password',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': "application/json"
+            },
+            body: JSON.stringify({
+                reset_token: reset_token,
+                new_password: new_password
+            })
+        }
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message || 'No pudimos restablecer tu contraseña')
+    }
+
+    return response_body
+}
+
 
 export default login

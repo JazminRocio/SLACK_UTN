@@ -64,3 +64,31 @@ export async function resendVerificationEmail(request, response) {
         }
     )
 }
+
+export async function forgotPassword(request, response) {
+    const { email } = request.body
+
+    const message = await auth_service.forgotPassword(email)
+
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message
+        }
+    )
+}
+
+export async function resetPassword(request, response) {
+    const { reset_token, new_password } = request.body
+
+    const message = await auth_service.resetPassword({ reset_token, new_password })
+
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message
+        }
+    )
+}

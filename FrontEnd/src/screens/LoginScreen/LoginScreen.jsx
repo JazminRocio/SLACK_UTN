@@ -103,6 +103,9 @@ function LoginScreen() {
                 submitLabel="Iniciar sesión"
                 loadingLabel="Ingresando…"
                 feedback={feedback}
+                secondaryAction={
+                    <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
+                }
             />
         </AuthCard>
     )
