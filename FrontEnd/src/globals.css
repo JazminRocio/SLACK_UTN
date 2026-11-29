@@ -8,6 +8,10 @@
   --brand-soft: #f4eef6;
   --brand-contrast: #ffffff;
 
+  /* Enlaces */
+  --link: #1264a3;
+  --link-hover: #0b4c8c;
+
   /* Texto */
   --text-primary: #181818;
   --text-secondary: #5c5c5c;

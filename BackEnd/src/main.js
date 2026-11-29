@@ -89,6 +89,9 @@ app.use('/api/auth', auth_router)
 
 app.use('/api/workspace', workspace_router)
 
+// Alias en plural para el endpoint POST /api/workspaces
+app.use('/api/workspaces', workspace_router)
+
 
 app.use(
     errorHandlerMiddleware

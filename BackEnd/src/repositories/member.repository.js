@@ -30,33 +30,74 @@ class MemberRepository {
     FORMATO:
     {
         member_id,
-        member_role,
+        member_rol,
         workspace_id,
-        workspace_name,
-        workspace_fecha_creacion
+        workspace_nombre,
+        workspace_descripcion,
+        workspace_fecha_creacion,
+        members: [
+            { member_id, member_rol, user_id, username, email }
+        ]
     }
     */
     async getAllWorkspaceByUserId(user_id) {
         //Traer todas las membresias de un usuario
-        const result = await Member
-            .find({ fk_id_usuario: user_id })
-            .select('rol fecha_creacion fk_id_espacio_trabajo')
+        const memberships = await Member
+            .find({ id_usuario: user_id })
+            .select('rol fecha_creacion id_espacio_trabajo')
             .populate(
-                'fk_id_espacio_trabajo',
-                'nombre fecha_creacion'
+                'id_espacio_trabajo',
+                'nombre descripcion fecha_creacion'
             )
+            .lean()
 
-        return result.map(
-            membership => {
-                return {
+        const workspace_ids = memberships
+            .filter(membership => membership.id_espacio_trabajo)
+            .map(membership => membership.id_espacio_trabajo._id)
+
+        //Traer todos los miembros de esos espacios de trabajo
+        const workspace_members = await Member
+            .find({ id_espacio_trabajo: { $in: workspace_ids } })
+            .select('rol fecha_creacion id_usuario id_espacio_trabajo')
+            .populate('id_usuario', 'username email')
+            .lean()
+
+        const members_by_workspace = workspace_members.reduce(
+            (accumulator, membership) => {
+                const workspace_key = String(membership.id_espacio_trabajo)
+
+                if (!accumulator[workspace_key]) {
+                    accumulator[workspace_key] = []
+                }
+
+                accumulator[workspace_key].push({
                     member_id: membership._id,
                     member_rol: membership.rol,
-                    workspace_id: membership.fk_id_espacio_trabajo._id,
-                    workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
-                    workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
-                }
-            }
+                    user_id: membership.id_usuario?._id ?? null,
+                    username: membership.id_usuario?.username ?? 'Usuario',
+                    email: membership.id_usuario?.email ?? null
+                })
+
+                return accumulator
+            },
+            {}
         )
+
+        return memberships
+            .filter(membership => membership.id_espacio_trabajo)
+            .map(
+                membership => {
+                    return {
+                        member_id: membership._id,
+                        member_rol: membership.rol,
+                        workspace_id: membership.id_espacio_trabajo._id,
+                        workspace_nombre: membership.id_espacio_trabajo.nombre,
+                        workspace_descripcion: membership.id_espacio_trabajo.descripcion,
+                        workspace_fecha_creacion: membership.id_espacio_trabajo.fecha_creacion,
+                        members: members_by_workspace[String(membership.id_espacio_trabajo._id)] ?? []
+                    }
+                }
+            )
     }
 
     async getAllMembersshipsByWorkspaceId(id_espacio_trabajo) {

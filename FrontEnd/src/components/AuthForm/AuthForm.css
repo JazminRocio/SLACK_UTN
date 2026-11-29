@@ -72,11 +72,25 @@
   caret-color: var(--text-primary);
 }
 
+.auth-form__textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
 .auth-form__hint {
   margin: 0;
   color: var(--text-secondary);
   font-size: 0.8rem;
   line-height: 1.4;
+}
+
+.auth-form__counter {
+  margin: 0;
+  align-self: flex-end;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
 .auth-form__secondary {

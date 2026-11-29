@@ -27,33 +27,60 @@ function AuthForm({
                     field.describedBy,
                 ].filter(Boolean).join(' ') || undefined
 
+                const is_textarea = field.type === 'textarea'
+                const value = values[field.name] ?? ''
+
                 return (
                     <div className="auth-form__field" key={field.name}>
                         <label className="auth-form__label" htmlFor={id}>
                             {field.label}
                         </label>
 
-                        <input
-                            className="auth-form__input"
-                            id={id}
-                            name={field.name}
-                            type={field.type ?? 'text'}
-                            value={values[field.name] ?? ''}
-                            onChange={onChange}
-                            placeholder={field.placeholder}
-                            autoComplete={field.autoComplete}
-                            inputMode={field.inputMode}
-                            required={field.required}
-                            minLength={field.minLength}
-                            maxLength={field.maxLength}
-                            disabled={loading}
-                            aria-invalid={field.invalid ? 'true' : undefined}
-                            aria-describedby={describedBy}
-                        />
+                        {is_textarea ? (
+                            <textarea
+                                className="auth-form__input auth-form__textarea"
+                                id={id}
+                                name={field.name}
+                                value={value}
+                                onChange={onChange}
+                                placeholder={field.placeholder}
+                                required={field.required}
+                                minLength={field.minLength}
+                                maxLength={field.maxLength}
+                                rows={field.rows ?? 4}
+                                disabled={loading}
+                                aria-invalid={field.invalid ? 'true' : undefined}
+                                aria-describedby={describedBy}
+                            />
+                        ) : (
+                            <input
+                                className="auth-form__input"
+                                id={id}
+                                name={field.name}
+                                type={field.type ?? 'text'}
+                                value={value}
+                                onChange={onChange}
+                                placeholder={field.placeholder}
+                                autoComplete={field.autoComplete}
+                                inputMode={field.inputMode}
+                                required={field.required}
+                                minLength={field.minLength}
+                                maxLength={field.maxLength}
+                                disabled={loading}
+                                aria-invalid={field.invalid ? 'true' : undefined}
+                                aria-describedby={describedBy}
+                            />
+                        )}
 
                         {field.hint && (
                             <p className="auth-form__hint" id={hintId}>
                                 {field.hint}
+                            </p>
+                        )}
+
+                        {field.showCounter && field.maxLength && (
+                            <p className="auth-form__counter" aria-live="polite">
+                                {String(value).length}/{field.maxLength}
                             </p>
                         )}
                     </div>

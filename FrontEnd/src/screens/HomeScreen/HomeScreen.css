@@ -1,0 +1,124 @@
+.home-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 20px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.14), transparent 45%),
+    linear-gradient(160deg, var(--brand) 0%, var(--brand-active) 100%);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.home-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.home-card__header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.home-card__logo {
+  display: block;
+  width: auto;
+  height: 26px;
+  margin: 0 auto 14px;
+}
+
+.home-card__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.home-card__subtitle {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.home-card__section-header {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-card__section-title {
+  margin: 0;
+  padding: 0 12px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.home-card__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.home-card__footer-link {
+  border-radius: 2px;
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.home-card__footer-link:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.home-card__footer-link:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.home-card__footer-help {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.home-card__footer-question {
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .home-page {
+    align-items: flex-start;
+    padding: 20px 12px 28px;
+  }
+
+  .home-card {
+    padding: 20px 14px;
+  }
+
+  .home-card__section-title {
+    padding: 0 8px;
+  }
+}

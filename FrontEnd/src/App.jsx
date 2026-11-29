@@ -7,6 +7,7 @@ import ForgotPasswordScreen from "./screens/ForgotPasswordScreen/ForgotPasswordS
 import ResetPasswordScreen from "./screens/ResetPasswordScreen/ResetPasswordScreen.jsx";
 import ResendEmailVerificationScreen from "./screens/ResendEmailVerificationScreen/ResendEmailVerificationScreen.jsx";
 import VerifyEmailScreen from "./screens/VerifyEmailScreen/VerifyEmailScreen.jsx";
+import NewWorkspaceScreen from "./screens/NewWorkspaceScreen/NewWorkspaceScreen.jsx";
 import { Route, Routes } from "react-router";
 
 const App = () => {
@@ -16,6 +17,8 @@ const App = () => {
         <Route path='/' element={<HomeScreen />} />
 
         <Route path='/home' element={<HomeScreen />} />
+
+        <Route path='/workspaces/new' element={<NewWorkspaceScreen />} />
       </Route>
       <Route path='/login' element={<LoginScreen />} />
       <Route path='/register' element={<RegisterScreen />} />

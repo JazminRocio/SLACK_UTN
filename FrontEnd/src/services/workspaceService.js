@@ -19,4 +19,28 @@ async function getAllWorkspaces() {
     return response_body
 }
 
+export async function createWorkspace(name, description) {
+    const auth_token = localStorage.getItem('auth_token')
+    const response_http = await fetch(
+        API_URL + '/api/workspaces',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `bearer ${auth_token}`
+            },
+            body: JSON.stringify({
+                name: name,
+                description: description
+            })
+        }
+    )
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message || 'No pudimos crear el espacio de trabajo')
+    }
+    return response_body
+}
+
 export default getAllWorkspaces
