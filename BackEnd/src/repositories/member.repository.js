@@ -36,28 +36,27 @@ class MemberRepository {
         workspace_fecha_creacion
     }
     */
-    async getAllWorkspaceByUserId(id_usuario) {
+    async getAllWorkspaceByUserId(user_id) {
         //Traer todas las membresias de un usuario
-
         const result = await Member
-            .find({ id_usuario: id_usuario })
-            .select('role fecha_creacion id_espacio_trabajo')
+            .find({ fk_id_usuario: user_id })
+            .select('rol fecha_creacion fk_id_espacio_trabajo')
             .populate(
-                'id_espacio_trabajo', //populate permite expandir las referencias 
+                'fk_id_espacio_trabajo',
                 'nombre fecha_creacion'
             )
+
         return result.map(
             membership => {
                 return {
                     member_id: membership._id,
                     member_rol: membership.rol,
-                    workspace_id: membership.id_espacio_trabajo._id,
-                    workspace_nombre: membership.id_espacio_trabajo.nombre,
-                    workspace_fecha_creacion: membership.id_espacio_trabajo.workspace_fecha_creacion
+                    workspace_id: membership.fk_id_espacio_trabajo._id,
+                    workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
+                    workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
                 }
             }
         )
-
     }
 
     async getAllMembersshipsByWorkspaceId(id_espacio_trabajo) {
