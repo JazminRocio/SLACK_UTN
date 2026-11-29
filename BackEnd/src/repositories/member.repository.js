@@ -103,12 +103,18 @@ class MemberRepository {
     async getAllMembersshipsByWorkspaceId(id_espacio_trabajo) {
         //Traer todas las membresias de un espacio de trabajo
 
-        const result = await Member
-            .find({ id_espacio_trabajo: id_espacio_trabajo })
-            .populate('id_usuario',
-                'nombre email'
-            )
-        console.log(result)
+        try {
+            const result = await Member
+                .find({ id_espacio_trabajo: id_espacio_trabajo })
+                .populate('id_usuario',
+                    'nombre email'
+                )
+            console.log(result)
+            return result
+        } catch (error) {
+            console.error('[GET MEMBERSHIPS BY WORKSPACE ID ERROR]:', error)
+            throw error
+        }
     }
 
     async getMembershipByUserAndWorkspace(user_id, workspace_id) {

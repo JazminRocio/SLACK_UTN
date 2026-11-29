@@ -89,3 +89,34 @@ export async function updateWorkspaceById(request, response) {
         }
     })
 }
+
+export async function getMembersByWorkspaceId(request, response) {
+    try {
+        const { workspace_id } = request.params
+
+        const members = await member_repository.getAllMembersshipsByWorkspaceId(workspace_id)
+
+        return response.status(200).send({
+            ok: true,
+            status: 200,
+            message: 'Membresías obtenidas correctamente',
+            data: {
+                members: members.map(m => ({
+                    member_id: m._id,
+                    member_rol: m.rol,
+                    user_id: m.id_usuario._id,
+                    username: m.id_usuario.nombre,
+                    email: m.id_usuario.email
+                }))
+            }
+        })
+    } catch (error) {
+        console.error('[GET MEMBERS BY WORKSPACE ERROR]:', error)
+        return response.status(500).send({
+            ok: false,
+            status: 500,
+            message: 'Error interno al obtener las membresías',
+            error: error.message
+        })
+    }
+}

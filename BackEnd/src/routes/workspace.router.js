@@ -7,7 +7,8 @@ import {
     createWorkspace,
     getWorkspaceById,
     deleteWorkspaceById,
-    updateWorkspaceById
+    updateWorkspaceById,
+    getMembersByWorkspaceId
 } from '../controllers/workspace.controller.js'
 
 const workspace_router = express.Router()
@@ -39,6 +40,12 @@ workspace_router.put(
     authMiddleware,
     workspaceMiddleware(['owner', 'admin']),
     updateWorkspaceById)
+
+workspace_router.get(
+    '/:workspace_id/members',
+    authMiddleware,
+    workspaceMiddleware(['owner', 'admin']),
+    getMembersByWorkspaceId)
 
 workspace_router.use(
     '/:workspace_id/channels',
