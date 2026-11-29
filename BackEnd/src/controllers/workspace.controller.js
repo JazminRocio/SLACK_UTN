@@ -1,6 +1,7 @@
 import workspace_repository from '../repositories/workspace.repository.js'
 import member_repository from '../repositories/member.repository.js'
 import ServerError from '../utils/error.util.js'
+import * as workspace_services from "../services/workspace.services.js"
 
 export async function getAllWorkspacesByUser(request, response) {
     const workspaces_obtenidos = await member_repository.getAllWorkspaceByUserId(
@@ -120,3 +121,23 @@ export async function getMembersByWorkspaceId(request, response) {
         })
     }
 }
+
+export async function createWorkspaceMember(request, response) {
+    const { email, rol } = request.body
+    //El servicio valida el rol permitido segun quien lo crea y que el usuario no sea ya miembro
+    const member_created = await workspace_services.createWorkspaceMember(
+        email,
+        request.workspace._id,
+        rol,
+        request.membership.rol
+    )
+    return response.status(201).send({
+        ok: true,
+        message: "Miembro creado correctamente",
+        status: 201,
+        data: {
+            member_created
+        }
+    })
+}
+

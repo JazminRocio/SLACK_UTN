@@ -11,6 +11,7 @@ import NewWorkspaceScreen from "./screens/NewWorkspaceScreen/NewWorkspaceScreen.
 import { Route, Routes } from "react-router";
 import WorkspaceScreen from "./screens/WorkspaceScreen/WorkspaceScreen.jsx"
 import { WorkspaceProvider } from "./context/WorkspaceContext.jsx";
+import { ChannelContext } from "./context/ChannelContext.jsx";
 
 const App = () => {
   return (
@@ -20,17 +21,17 @@ const App = () => {
 
         <Route path='/home' element={<HomeScreen />} />
 
-        <Route path='/home' element={<HomeScreen />} />
         <Route path='/workspaces/new' element={<NewWorkspaceScreen />} />
-        <Route
-          path='/workspace/:workspace_id'
-          element={
-            <WorkspaceProvider>
-              <WorkspaceScreen />
-            </WorkspaceProvider>
-          }
-        />
+
+        <Route element={<WorkspaceProvider />}>
+          <Route path='/workspace/:workspace_id' element={<WorkspaceScreen />} />
+          <Route element={<ChannelContext />}>
+            <Route path='/workspace/:workspace_id/:channel_id' element={<WorkspaceScreen />} />
+          </Route>
+        </Route>
+
       </Route>
+
       <Route path='/login' element={<LoginScreen />} />
       <Route path='/register' element={<RegisterScreen />} />
       <Route path='/forgot-password' element={<ForgotPasswordScreen />} />

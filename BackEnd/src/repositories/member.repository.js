@@ -25,21 +25,6 @@ class MemberRepository {
         return result
     }
 
-
-    /* clase 20
-    FORMATO:
-    {
-        member_id,
-        member_rol,
-        workspace_id,
-        workspace_nombre,
-        workspace_descripcion,
-        workspace_fecha_creacion,
-        members: [
-            { member_id, member_rol, user_id, username, email }
-        ]
-    }
-    */
     async getAllWorkspaceByUserId(user_id) {
         //Traer todas las membresias de un usuario
         const memberships = await Member

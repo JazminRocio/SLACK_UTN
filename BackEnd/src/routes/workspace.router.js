@@ -8,8 +8,9 @@ import {
     getWorkspaceById,
     deleteWorkspaceById,
     updateWorkspaceById,
-    getMembersByWorkspaceId
+    getMembersByWorkspaceId,
 } from '../controllers/workspace.controller.js'
+import { createWorkspaceMember } from '../controllers/workspace.controller.js'
 
 const workspace_router = express.Router()
 
@@ -50,6 +51,13 @@ workspace_router.get(
 workspace_router.use(
     '/:workspace_id/channels',
     channel_router)
+
+workspace_router.post(
+    '/:workspace_id/members',
+    authMiddleware,
+    workspaceMiddleware(['admin', 'owner']),
+    createWorkspaceMember
+)
 
 export default workspace_router
 
