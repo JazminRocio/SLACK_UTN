@@ -74,10 +74,6 @@ function WorkspaceRail({ workspace_initial, can_create_channels, onCreateChannel
                 >
                     🕒
                 </button>
-                <div className="workspace-rail__user-avatar avatar" title="Tu perfil">
-                    <span>{workspace_initial}</span>
-                    <span className="workspace-rail__status-dot" aria-hidden="true" />
-                </div>
             </div>
         </nav>
     )

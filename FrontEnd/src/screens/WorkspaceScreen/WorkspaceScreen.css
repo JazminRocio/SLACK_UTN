@@ -678,7 +678,6 @@
 }
 
 /* ---------- Contenido principal ---------- */
-
 .workspace-main {
   display: flex;
   flex-direction: column;
@@ -815,9 +814,11 @@
 }
 
 .workspace-main__actions {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 4px;
   min-height: 0;
 }
 
@@ -833,6 +834,8 @@
 }
 
 .workspace-main__menu {
+  position: absolute;
+  top: calc(100% + 6px);
   right: 0;
   z-index: 30;
   padding: 4px;
