@@ -8,18 +8,53 @@ y delega toda esta logica acá.
 
 import workspace_repository from "../repositories/workspace.repository.js"
 import member_repository from "../repositories/member.repository.js"
+import channel_repository from "../repositories/channel.repository.js"
 import user_repository from "../repositories/user.repository.js"
 import ServerError from "../utils/error.util.js"
 
 /*
-Roles que cada rol de quien crea la membresia puede asignar.
-- owner: puede crear 'admin' y 'user'
-- admin: solo puede crear 'user'
-El rol 'owner' no se asigna nunca desde este endpoint.
+Canales que se crean por defecto junto con cada espacio de trabajo.
 */
-const ASSIGNABLE_ROLES_BY_CALLER = {
-    owner: ['admin', 'user'],
-    admin: ['user']
+const DEFAULT_CHANNELS = [
+    { nombre: 'general', descripcion: 'Conversaciones en Social' },
+    { nombre: 'redes-sociales', descripcion: 'Te damos la bienvenida a tu nuevo canal!' }
+]
+
+/*
+    Capacidades derivadas del rol. El frontend puede usarlas para presentar
+    la interfaz, pero la autorizacion real sigue en los middlewares/services.
+*/
+const WORKSPACE_PERMISSIONS_BY_ROLE = {
+    owner: {
+        can_create_channels: true,
+        can_delete_channels: true,
+        can_manage_members: true,
+        can_manage_any_message: true,
+        assignable_roles: ['admin', 'user']
+    },
+    admin: {
+        can_create_channels: true,
+        can_delete_channels: false,
+        can_manage_members: true,
+        can_manage_any_message: true,
+        assignable_roles: ['user']
+    },
+    user: {
+        can_create_channels: false,
+        can_delete_channels: false,
+        can_manage_members: false,
+        can_manage_any_message: false,
+        assignable_roles: []
+    }
+}
+
+export function getWorkspacePermissions(role) {
+    const permissions = WORKSPACE_PERMISSIONS_BY_ROLE[role] ?? WORKSPACE_PERMISSIONS_BY_ROLE.user
+
+    return {
+        ...permissions,
+        assignable_roles: [...permissions.assignable_roles]
+    }
 }
 
 /*
@@ -49,26 +84,57 @@ CREATE WORKSPACE (lógica del endpoint POST /api/workspace)
 1. valida los datos
 2. crea el workspace
 3. crea la membresia 'owner' para el usuario que lo creo
+4. crea los canales por defecto ('general' y 'redes-sociales')
+Si algo falla despues de crear el workspace, se deshace todo para no dejar datos huerfanos.
 */
 export async function createWorkspaceWithOwner(name, description, user_id) {
-    if (!name) {
-        throw new ServerError("name es un campo requerido", 400)
+    if (!name || !name.trim()) {
+        throw new ServerError(
+            "El nombre del espacio de trabajo es obligatorio.",
+            400
+        );
     }
 
-    const workspace_created = await workspace_repository.createWorkspace(name, description)
+    const workspace_created = await workspace_repository.crearEspacioDeTrabajo(
+        name.trim(),
+        description?.trim() || ''
+    );
 
-    const owner_membership = await member_repository.create(
-        user_id,
-        workspace_created._id,
-        'owner'
-    )
+    //allSettled (y no all) para esperar a TODAS las operaciones antes de limpiar
+    const results = await Promise.allSettled([
+        member_repository.create(
+            user_id,
+            workspace_created._id,
+            'owner'
+        ),
+        ...DEFAULT_CHANNELS.map(channel =>
+            channel_repository.createChannel(
+                channel.nombre,
+                channel.descripcion,
+                workspace_created._id
+            )
+        )
+    ]);
+
+    const failed = results.find(result => result.status === 'rejected')
+    if (failed) {
+        //Compensacion: borramos membresias, canales y el workspace ya creado
+        await Promise.allSettled([
+            member_repository.deleteAllMembershipsByWorkspaceId(workspace_created._id),
+            channel_repository.deleteAllChannelsByWorkspaceId(workspace_created._id),
+            workspace_repository.deleteById(workspace_created._id)
+        ])
+        throw failed.reason
+    }
+
+    const [owner_membership, ...channels_created] = results.map(result => result.value)
 
     return {
         workspace_created,
-        owner_membership
-    }
+        owner_membership,
+        channels_created
+    };
 }
-
 /*
 CREATE MEMBER (lógica del endpoint POST /api/workspaces/:workspace_id/members)
 1. valida los datos
@@ -83,7 +149,7 @@ export async function createWorkspaceMember(email, workspace_id, rol, caller_rol
     }
 
     //owner puede asignar 'admin' o 'user'; admin solo 'user'. Cualquier otro rol se rechaza
-    const assignable_roles = ASSIGNABLE_ROLES_BY_CALLER[caller_role] || []
+    const assignable_roles = getWorkspacePermissions(caller_role).assignable_roles
     if (!assignable_roles.includes(rol)) {
         throw new ServerError(
             `No tienes permisos suficientes para crear un miembro con rol '${rol}'`,
@@ -91,7 +157,7 @@ export async function createWorkspaceMember(email, workspace_id, rol, caller_rol
         )
     }
 
-    const user_found = await user_repository.getByEmail(email)
+    const user_found = await user_repository.getUserByEmail(email)
     if (!user_found) {
         throw new ServerError("El usuario no existe", 404)
     }

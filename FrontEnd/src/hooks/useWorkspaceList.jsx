@@ -14,7 +14,7 @@ export default function useWorkspaceList() {
                 () => getAllWorkspaces()
             )
         },
-        []
+        [sendRequest]
 
     )
     function reloadWorkspaces() {

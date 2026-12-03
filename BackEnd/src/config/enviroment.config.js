@@ -11,17 +11,19 @@ const ENVIROMENT = {
     JWT_SECRET_KEY: process.env.JWT_SECRET_KEY,
     GMAIL_USER: process.env.GMAIL_USER,
     GMAIL_PASSWORD: process.env.GMAIL_PASSWORD,
+    /*
+        Solo para entornos locales con antivirus/proxies que inspeccionan TLS
+        (el certificado de Gmail llega firmado por una CA propia).
+        En produccion debe quedar sin definir para mantener la validacion estricta.
+    */
+    GMAIL_TLS_REJECT_UNAUTHORIZED: process.env.GMAIL_TLS_REJECT_UNAUTHORIZED,
     URL_BACKEND: process.env.URL_BACKEND,
-
-    MYSQL_DB_HOST: process.env.MYSQL_DB_HOST,
-    MYSQL_DB_USER: process.env.MYSQL_DB_USER,
-    MYSQL_DB_PASSWORD: process.env.MYSQL_DB_PASSWORD,
-    MYSQL_DB_PORT: process.env.MYSQL_DB_PORT,
-    MYSQL_DB_NAME: process.env.MYSQL_DB_NAME,
 
     PORT: process.env.PORT,
 
-    URL_FRONTEND: process.env.URL_FRONTEND
+    URL_FRONTEND: process.env.URL_FRONTEND,
+
+    INVITATION_EXPIRES_IN_DAYS: process.env.INVITATION_EXPIRES_IN_DAYS
 }
 
 export default ENVIROMENT

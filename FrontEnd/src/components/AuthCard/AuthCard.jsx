@@ -17,12 +17,12 @@ function AuthCard({
     const titleId = useId()
 
     return (
-        <main className="auth-card-page">
+        <main className="auth-card-page center-page">
             <section className="auth-card" aria-labelledby={titleId}>
-                <header className="auth-card__header">
+                <header className="auth-card__header card-header">
                     {icon && (
                         <img
-                            className="auth-card__icon"
+                            className="auth-card__icon card-logo"
                             src={icon}
                             alt={iconAlt}
                             title={iconAlt}
@@ -30,12 +30,12 @@ function AuthCard({
                         />
                     )}
 
-                    <h1 className="auth-card__title" id={titleId}>
+                    <h1 className="auth-card__title card-title" id={titleId}>
                         {title}
                     </h1>
 
                     {subtitle && (
-                        <p className="auth-card__subtitle">{subtitle}</p>
+                        <p className="auth-card__subtitle card-subtitle">{subtitle}</p>
                     )}
                 </header>
 

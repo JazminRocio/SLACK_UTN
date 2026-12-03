@@ -27,7 +27,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     Genera un token nuevo y envia el correo de verificacion.
     Se usa tanto en el registro como en el reenvio del correo.
 */
-async function sendVerificationEmail(email) {
+async function sendVerificationEmail(email, invite_token) {
     const verify_email_token = jwt.sign(
         {
             email: email
@@ -40,7 +40,17 @@ async function sendVerificationEmail(email) {
 
     //El link apunta al frontend y le pasamos el token por query string
     const frontend_url = ENVIROMENT.URL_FRONTEND.replace(/\/+$/, '')
-    const verify_email_url = `${frontend_url}/verify-email?verification_token=${encodeURIComponent(verify_email_token)}`
+    let verify_email_url = `${frontend_url}/verify-email?verification_token=${encodeURIComponent(verify_email_token)}`
+
+    /*
+        Si el registro vino desde una invitacion, arrastramos ese token hasta
+        el login para que la invitacion se acepte automaticamente despues de
+        verificar el email e iniciar sesion.
+    */
+    if (invite_token) {
+        verify_email_url += `&inviteToken=${encodeURIComponent(invite_token)}`
+        verify_email_url += `&email=${encodeURIComponent(email)}`
+    }
 
     await mailer_transporter.sendMail(
         {
@@ -57,7 +67,7 @@ async function sendVerificationEmail(email) {
     Registro de usuario: valida los datos, encripta la password,
     crea el usuario y envia el correo de verificacion.
 */
-export async function register({ username, email, password }) {
+export async function register({ username, email, password, invite_token }) {
     if (!username || !email || !password) {
         throw new ServerError(
             "Email, password and username is required",
@@ -87,7 +97,7 @@ export async function register({ username, email, password }) {
 
     await user_repository.crearUsuario(username, email, password_hash)
 
-    await sendVerificationEmail(email)
+    await sendVerificationEmail(email, invite_token)
 }
 
 /*
@@ -114,7 +124,7 @@ export async function login({ email, password }) {
     const user = await user_repository.getUserByEmail(email)
     if (!user) {
         throw new ServerError(
-            "Invalid email or password", // Mensaje genérico por seguridad
+            "Contraseña o email invalido", // Mensaje genérico por seguridad
             401
         )
     }
@@ -123,7 +133,7 @@ export async function login({ email, password }) {
     const isPasswordValid = await compareHash(password, user.password)
     if (!isPasswordValid) {
         throw new ServerError(
-            "Invalid email or password",
+            "Contraseña o email invalido",
             401
         )
     }

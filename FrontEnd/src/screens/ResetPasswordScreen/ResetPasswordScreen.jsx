@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import useForm from '../../hooks/useform.jsx'
+import useForm from '../../hooks/useForm.jsx'
 import useRequest from '../../hooks/useRequest.jsx'
 import { resetPassword } from '../../services/authService.js'
 import AuthCard from '../../components/AuthCard/AuthCard.jsx'

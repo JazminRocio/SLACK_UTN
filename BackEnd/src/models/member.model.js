@@ -19,6 +19,14 @@ const member_schema = new mongoose.Schema(
             enum: ['user', 'admin', 'owner'],
             default: 'user'
         },
+        /*
+            Una membresia desactivada conserva el historial pero no da acceso
+            al espacio de trabajo. Al aceptar una invitacion se reactiva.
+        */
+        activo: {
+            type: Boolean,
+            default: true
+        },
         fecha_creacion: {
             type: Date,
             default: Date.now

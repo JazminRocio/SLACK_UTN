@@ -31,14 +31,14 @@ function AuthForm({
                 const value = values[field.name] ?? ''
 
                 return (
-                    <div className="auth-form__field" key={field.name}>
-                        <label className="auth-form__label" htmlFor={id}>
+                    <div className="auth-form__field field" key={field.name}>
+                        <label className="auth-form__label field__label" htmlFor={id}>
                             {field.label}
                         </label>
 
                         {is_textarea ? (
                             <textarea
-                                className="auth-form__input auth-form__textarea"
+                                className="auth-form__input auth-form__textarea input textarea"
                                 id={id}
                                 name={field.name}
                                 value={value}
@@ -49,12 +49,13 @@ function AuthForm({
                                 maxLength={field.maxLength}
                                 rows={field.rows ?? 4}
                                 disabled={loading}
+                                readOnly={field.readOnly}
                                 aria-invalid={field.invalid ? 'true' : undefined}
                                 aria-describedby={describedBy}
                             />
                         ) : (
                             <input
-                                className="auth-form__input"
+                                className="auth-form__input input"
                                 id={id}
                                 name={field.name}
                                 type={field.type ?? 'text'}
@@ -67,19 +68,20 @@ function AuthForm({
                                 minLength={field.minLength}
                                 maxLength={field.maxLength}
                                 disabled={loading}
+                                readOnly={field.readOnly}
                                 aria-invalid={field.invalid ? 'true' : undefined}
                                 aria-describedby={describedBy}
                             />
                         )}
 
                         {field.hint && (
-                            <p className="auth-form__hint" id={hintId}>
+                            <p className="auth-form__hint hint" id={hintId}>
                                 {field.hint}
                             </p>
                         )}
 
                         {field.showCounter && field.maxLength && (
-                            <p className="auth-form__counter" aria-live="polite">
+                            <p className="auth-form__counter counter" aria-live="polite">
                                 {String(value).length}/{field.maxLength}
                             </p>
                         )}
@@ -92,12 +94,12 @@ function AuthForm({
             )}
 
             <button
-                className="auth-form__submit"
+                className="auth-form__submit btn btn--primary btn--block"
                 type="submit"
                 disabled={loading}
                 aria-busy={loading}
             >
-                {loading && <span className="auth-form__spinner" aria-hidden="true" />}
+                {loading && <span className="auth-form__spinner spinner" aria-hidden="true" />}
                 <span>{loading ? loadingLabel : submitLabel}</span>
             </button>
 

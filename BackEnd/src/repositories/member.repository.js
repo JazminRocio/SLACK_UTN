@@ -92,7 +92,7 @@ class MemberRepository {
             const result = await Member
                 .find({ id_espacio_trabajo: id_espacio_trabajo })
                 .populate('id_usuario',
-                    'nombre email'
+                    'username email'
                 )
             console.log(result)
             return result
@@ -105,6 +105,55 @@ class MemberRepository {
     async getMembershipByUserAndWorkspace(user_id, workspace_id) {
         return await Member.findOne({ id_usuario: user_id, id_espacio_trabajo: workspace_id })
     }
+
+    /*
+        Igual que getMembershipByUserAndWorkspace, pero solo devuelve
+        membresias activas. Las membresias viejas sin el campo 'activo'
+        se consideran activas.
+    */
+    async getActiveMembershipByUserAndWorkspace(user_id, workspace_id) {
+        return await Member.findOne(
+            {
+                id_usuario: user_id,
+                id_espacio_trabajo: workspace_id,
+                activo: { $ne: false }
+            }
+        )
+    }
+
+    async getActiveUserIdsByWorkspaceId(workspace_id) {
+        const memberships = await Member
+            .find({
+                id_espacio_trabajo: workspace_id,
+                activo: { $ne: false }
+            })
+            .select('id_usuario')
+            .lean()
+
+        return memberships.map((membership) => membership.id_usuario)
+    }
+
+    //Reactiva una membresia existente con el rol de la invitacion
+    async reactivateMembership(member_id, rol) {
+        return await Member.findByIdAndUpdate(
+            member_id,
+            {
+                activo: true,
+                rol: rol
+            },
+            { new: true }
+        )
+    }
+
+    //Desactiva una membresia (usado como compensacion si falla la aceptacion)
+    async deactivateMembership(member_id) {
+        return await Member.findByIdAndUpdate(
+            member_id,
+            { activo: false },
+            { new: true }
+        )
+    }
+
     //Borrar la membresia asociada al espacio de trabajo
     async deleteAllMembershipsByWorkspaceId(workspace_id) {
         await Member.deleteMany({ id_espacio_trabajo: workspace_id })

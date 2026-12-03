@@ -7,9 +7,9 @@ import * as auth_service from "../services/auth.services.js"
 */
 
 export async function register(request, response) {
-    const { username, email, password } = request.body
+    const { username, email, password, invite_token } = request.body
 
-    await auth_service.register({ username, email, password })
+    await auth_service.register({ username, email, password, invite_token })
 
     return response.status(201).send(
         {

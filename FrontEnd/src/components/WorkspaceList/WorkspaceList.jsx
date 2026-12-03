@@ -7,9 +7,9 @@ const WORKSPACE_IMAGE = 'https://a.slack-edge.com/80588/img/avatars-teams/ava_00
 const MAX_VISIBLE_MEMBERS = 4
 
 const ROLE_LABELS = {
-    owner: 'Propietario',
-    admin: 'Administrador',
-    user: 'Miembro'
+    owner: 'Owner',
+    admin: 'Admin',
+    user: 'User'
 }
 
 function getInitials(username = '') {
@@ -45,19 +45,9 @@ function WorkspaceMembers({ members }) {
 
     return (
         <div className="workspace-list__members" aria-hidden="true">
-            {visible_members.map((member) => (
-                <span
-                    key={member.member_id}
-                    className="workspace-member"
-                    style={{ backgroundColor: getMemberColor(member.username) }}
-                    title={member.username}
-                >
-                    {getInitials(member.username)}
-                </span>
-            ))}
 
             {hidden_members_count > 0 && (
-                <span className="workspace-member workspace-member--more">
+                <span className="workspace-member workspace-member--more avatar">
                     +{hidden_members_count}
                 </span>
             )}
@@ -76,7 +66,7 @@ function WorkspaceList() {
     if (workspaces_loading) {
         return (
             <div className="workspace-list__status" role="status" aria-live="polite">
-                <span className="workspace-list__spinner" aria-hidden="true" />
+                <span className="workspace-list__spinner spinner" aria-hidden="true" />
                 <span>Cargando espacios de trabajo…</span>
             </div>
         )
@@ -90,7 +80,7 @@ function WorkspaceList() {
                 </Alert>
                 <button
                     type="button"
-                    className="workspace-list__retry"
+                    className="workspace-list__retry btn btn--outline"
                     onClick={reloadWorkspaces}
                 >
                     Recargar
@@ -107,7 +97,7 @@ function WorkspaceList() {
                 </Alert>
                 <button
                     type="button"
-                    className="workspace-list__retry"
+                    className="workspace-list__retry btn btn--outline"
                     onClick={reloadWorkspaces}
                 >
                     Recargar
@@ -121,13 +111,6 @@ function WorkspaceList() {
     if (workspaces.length === 0) {
         return (
             <div className="workspace-list__empty">
-                <img
-                    className="workspace-list__empty-image"
-                    src={WORKSPACE_IMAGE}
-                    alt=""
-                    width="56"
-                    height="56"
-                />
                 <p className="workspace-list__empty-title">
                     Aún no creaste ningún espacio de trabajo
                 </p>
@@ -139,7 +122,7 @@ function WorkspaceList() {
     }
 
     return (
-        <ul className="workspace-list">
+        <ul className="workspace-list list-reset">
             {workspaces.map((workspace) => {
                 const members = workspace.members ?? []
                 const members_label = members.length === 1
@@ -148,10 +131,10 @@ function WorkspaceList() {
                 const role_label = ROLE_LABELS[workspace.member_rol]
 
                 return (
-                    <li className="workspace-list__item" key={workspace.workspace_id}>
+                    <li key={workspace.workspace_id}>
                         <Link
                             className="workspace-list__link"
-                            to={`/workspace/${workspace.workspace_id}`}
+                            to={`/workspaces/${workspace.workspace_id}/channels`}
                         >
                             <img
                                 className="workspace-list__avatar"
@@ -163,10 +146,10 @@ function WorkspaceList() {
                             />
 
                             <span className="workspace-list__content">
-                                <span className="workspace-list__name">
+                                <span className="workspace-list__name truncate">
                                     {workspace.workspace_nombre}
                                 </span>
-                                <span className="workspace-list__meta">
+                                <span className="workspace-list__meta truncate">
                                     {members_label}
                                     {role_label && ` · ${role_label}`}
                                 </span>

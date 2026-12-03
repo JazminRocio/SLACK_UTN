@@ -32,6 +32,24 @@ class ChannelRepository {
 
         return result
     }
+    //Busca un canal por nombre dentro de un workspace, sin distinguir mayusculas/minusculas
+    async getByNameAndWorkspaceId(name, workspace_id) {
+        const escaped_name = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        const result = await Channel.findOne({
+            nombre: { $regex: `^${escaped_name}$`, $options: 'i' },
+            fk_id_espacio_trabajo: workspace_id
+        })
+
+        return result
+    }
+    async deleteAllChannelsByWorkspaceId(workspace_id) {
+        await Channel.deleteMany({ fk_id_espacio_trabajo: workspace_id })
+    }
+    async getById(channel_id) {
+        const result = await Channel.findById(channel_id)
+        return result
+    }
+
 
 }
 const channel_repository = new ChannelRepository()

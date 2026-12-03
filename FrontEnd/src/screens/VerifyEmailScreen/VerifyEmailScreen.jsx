@@ -24,6 +24,11 @@ function VerifyEmailScreen() {
     const navigate = useNavigate()
     const request_started = useRef(false)
 
+    /*
+        Si el registro vino desde una invitacion, el link de verificacion
+        trae el token. Al terminar mandamos al login con ese token para que
+        la invitacion se acepte automaticamente.
+    */
     const missing_token = !verification_token
     const verified = Boolean(response) || isAlreadyVerified(error)
     const show_error = Boolean(error) && !verified && !missing_token

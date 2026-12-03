@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
-import useForm from '../../hooks/useform.jsx'
+import useForm from '../../hooks/useForm.jsx'
 import useRequest from '../../hooks/useRequest.jsx'
 import { createWorkspace } from '../../services/workspaceService.js'
 import AuthCard from '../../components/AuthCard/AuthCard.jsx'

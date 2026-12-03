@@ -4,19 +4,19 @@ import './HomeScreen.css'
 
 function HomeScreen() {
     return (
-        <main className="home-page">
+        <main className="home-page center-page">
             <section className="home-card" aria-labelledby="home-title">
-                <header className="home-card__header">
+                <header className="home-card__header card-header">
                     <img
-                        className="home-card__logo"
+                        className="home-card__logo card-logo"
                         src="https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg"
                         alt="Slack"
                         height="26"
                     />
-                    <h1 className="home-card__title" id="home-title">
+                    <h1 className="home-card__title card-title" id="home-title">
                         Bienvenido a Slack
                     </h1>
-                    <p className="home-card__subtitle">
+                    <p className="home-card__subtitle card-subtitle">
                         Elegí un espacio de trabajo para continuar.
                     </p>
                 </header>
@@ -35,7 +35,7 @@ function HomeScreen() {
 
                     <p className="home-card__footer-help">
                         <span className="home-card__footer-question">
-                            ¿No puedes ver tu espacio de trabajo?
+                            ¿No encuentras tu espacio de trabajo?
                         </span>{' '}
                         <Link className="home-card__footer-link" to="/login">
                             Prueba con otro correo electrónico
