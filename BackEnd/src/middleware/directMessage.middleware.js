@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import directMessage_repository from '../repositories/directMessage.repository.js'
+import member_repository from '../repositories/member.repository.js'
 import user_repository from '../repositories/user.repository.js'
 import ServerError from '../utils/error.util.js'
 
@@ -17,6 +18,18 @@ export async function directMessageTargetMiddleware(request, response, next) {
             throw new ServerError('El usuario receptor no existe', 404)
         }
 
+        const share_workspace = await member_repository.shareActiveWorkspace(
+            request.user.id,
+            user_id
+        )
+
+        if (!share_workspace) {
+            throw new ServerError(
+                'Solo podés intercambiar mensajes directos con miembros de tus espacios de trabajo',
+                403
+            )
+        }
+
         request.direct_message_user = user_selected
         return next()
     }
@@ -24,7 +37,6 @@ export async function directMessageTargetMiddleware(request, response, next) {
         return next(error)
     }
 }
-
 export async function directMessageMiddleware(request, response, next) {
     try {
         const { message_id, user_id } = request.params

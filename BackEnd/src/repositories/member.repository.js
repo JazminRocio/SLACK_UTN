@@ -158,6 +158,29 @@ class MemberRepository {
     async deleteAllMembershipsByWorkspaceId(workspace_id) {
         await Member.deleteMany({ id_espacio_trabajo: workspace_id })
     }
+
+    async shareActiveWorkspace(first_user_id, second_user_id) {
+        if (String(first_user_id) === String(second_user_id)) {
+            return true
+        }
+
+        const first_workspaces = await Member.distinct('id_espacio_trabajo', {
+            id_usuario: first_user_id,
+            activo: { $ne: false }
+        })
+
+        if (first_workspaces.length === 0) {
+            return false
+        }
+
+        const shared = await Member.exists({
+            id_usuario: second_user_id,
+            id_espacio_trabajo: { $in: first_workspaces },
+            activo: { $ne: false }
+        })
+
+        return Boolean(shared)
+    }
 }
 
 const member_repository = new MemberRepository()

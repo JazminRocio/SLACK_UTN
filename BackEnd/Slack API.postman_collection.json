@@ -1,0 +1,886 @@
+{
+  "info": {
+    "_postman_id": "a02b910a-f185-4c71-8991-2042f0af7211",
+    "name": "Slack API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59142340",
+    "_collection_link": "https://go.postman.co/collection/59142340-a02b910a-f185-4c71-8991-2042f0af7211?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "/api/auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let response = pm.response\r\n\r\nlet responseJSON = response.json();\r\n\r\npm.environment.set('auth_token',responseJSON.data.auth_token)"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {   \r\n    \"email\":\"jazmin.quispe.dev@gmail.com\",\r\n    \"password\":\"ers2991\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/auth/login",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\":\"Renato\",\r\n    \"password\":\"nomecono12\",\r\n    \"email\":\"renato18@gmail.com\"\r\n    \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/users",
+      "item": [
+        {
+          "name": "Obtener usuarios por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/users/:users_id",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "users",
+                ":users_id"
+              ],
+              "variable": [
+                {
+                  "key": "users_id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/workspaces",
+      "item": [
+        {
+          "name": "Create workspace",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Trabajo 0dss\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/workspace",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspace"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener espacios de trabajo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar  workspace por id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{URL_API}}/api/workspace/:workspace_id",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspace",
+                ":workspace_id"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b00f079963d523d7e932c7a"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar espacio de trabajo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\":\"test actualizado\",\r\n    \"description\" : \"descripcion test\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/workspace/:workspace_id",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspace",
+                ":workspace_id"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b06096ef135a5098914cf2b"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invitacion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"jazminrnq@gmail.com\"\r\n    \"rol\":\"user\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/invitations",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "invitations"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b119e2b46bb35d778612cc2"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/workspaces/:workspace_id/channels",
+      "item": [
+        {
+          "name": "Crear un canal",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Canales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar canal",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/channels/:channel_id",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "channels",
+                ":channel_id"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": ""
+                },
+                {
+                  "key": "channel_id",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar canal",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\":\"canal prueba actualizado\",\r\n    \"description\":\"probando\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/channels/:channel_id",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "channels",
+                ":channel_id"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b11972dd93341921e0ec105"
+                },
+                {
+                  "key": "channel_id",
+                  "value": "6b11a0fb46bb35d778612cc7"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/workspaces/:workspace_id/channels/:channel_id/messages",
+      "item": [
+        {
+          "name": "Crear mensaje",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\":\"hola\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/channels/:channel_id/messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "channels",
+                ":channel_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b11972dd93341921e0ec105"
+                },
+                {
+                  "key": "channel_id",
+                  "value": "6b119c4546bb35d778612cc0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener mensajes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/channels/:channel_id/messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "channels",
+                ":channel_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b11972dd93341921e0ec105"
+                },
+                {
+                  "key": "channel_id",
+                  "value": "6b119c4546bb35d778612cc0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mensaje",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\":\"editando mensaje\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/channels/:channel_id/messages/:message_id",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "channels",
+                ":channel_id",
+                "messages",
+                ":message_id"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b11972dd93341921e0ec105"
+                },
+                {
+                  "key": "channel_id",
+                  "value": "6b11a0fb46bb35d778612cc7"
+                },
+                {
+                  "key": "message_id",
+                  "value": "6b11af392db3955a4926e9ca"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar mensaje",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/channels/:channel_id/messages/:message_id",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "channels",
+                ":channel_id",
+                "messages",
+                ":message_id"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": ""
+                },
+                {
+                  "key": "channel_id",
+                  "value": "6b11a0fb46bb35d778612cc7"
+                },
+                {
+                  "key": "message_id",
+                  "value": "6b11af392db3955a4926e9ca"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/direct-messages/:user_id/messages",
+      "item": [
+        {
+          "name": "Crear mensaje directo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\":\"probando mensaje directo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/direct-messages/:user_id/messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "direct-messages",
+                ":user_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "user_id",
+                  "value": "6b11b70a11974cd603af3ca3"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mensaje directo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\":\"probando mensaje directo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/direct-messages/:user_id/messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "direct-messages",
+                ":user_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "user_id",
+                  "value": "6b11b70a11974cd603af3ca3"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mensaje directo Copy",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\":\"probando mensaje directo\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL_API}}/api/direct-messages/:user_id/messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "direct-messages",
+                ":user_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "user_id",
+                  "value": "6b11b70a11974cd603af3ca3"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener mensajes directos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL_API}}/api/direct-messages/:user_id/messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "direct-messages",
+                ":user_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "user_id",
+                  "value": "6b11b70a11974cd603af3ca3"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/workspaces/:workspace_id/direct-messages",
+      "item": [
+        {
+          "name": "Conversaciones direcas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL_API}}/api/workspaces/:workspace_id/direct-messages",
+              "host": [
+                "{{URL_API}}"
+              ],
+              "path": [
+                "api",
+                "workspaces",
+                ":workspace_id",
+                "direct-messages"
+              ],
+              "variable": [
+                {
+                  "key": "workspace_id",
+                  "value": "6b119e2b46bb35d778612cc2"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0wjw",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_01un",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1cui",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0osb",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0i9x",
+      "secret": true
+    }
+  ]
+}
