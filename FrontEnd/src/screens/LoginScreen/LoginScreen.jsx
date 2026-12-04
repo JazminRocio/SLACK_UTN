@@ -8,7 +8,9 @@ import { getSafeRedirect } from '../../utils/redirect.js'
 import {
     buildInvitationAuthPath,
     clearPendingInvitation,
+    clearStoredAuthToken,
     getInvitationDestination,
+    isUnknownUserError,
     readInvitationParams,
     readPendingInvitation
 } from '../../utils/invitation.js'
@@ -58,6 +60,7 @@ function LoginScreen() {
     const login_succeeded = Boolean(response?.data?.auth_token)
     const already_member = invitation_error_status === 409 &&
         /ya (fue aceptada|sos miembro|es miembro)/i.test(invitation_error ?? '')
+    const unknown_user = isUnknownUserError(invitation_error, invitation_error_status)
 
     async function handleSubmit(event) {
         event.preventDefault()
@@ -89,6 +92,23 @@ function LoginScreen() {
             sendInvitationRequest(() => acceptInvitation(invite_token))
         },
         [invite_token]
+    )
+
+    /*
+        Si el backend no encuentra al usuario del token, la sesion guardada
+        ya no sirve. La descartamos y dejamos que el login vuelva a aceptar
+        la invitacion con una cuenta valida.
+    */
+    useEffect(
+        () => {
+            if (!unknown_user) {
+                return
+            }
+
+            clearStoredAuthToken()
+            accept_started.current = false
+        },
+        [unknown_user]
     )
 
     /*
@@ -219,6 +239,12 @@ function LoginScreen() {
         >
             {!login_succeeded && invite_token && (
                 <div className="auth-card__messages">
+                    {unknown_user && (
+                        <Alert variant="error" title="Usuario no encontrado">
+                            {invitation_error} Tu sesión anterior ya no es válida. Iniciá sesión nuevamente para continuar.
+                        </Alert>
+                    )}
+
                     <InvitationNotice token={invite_token} />
                 </div>
             )}
@@ -254,8 +280,9 @@ function LoginScreen() {
                     )}
 
                     {show_invitation_error && (
-                        <Alert variant="error" title="No pudimos aceptar la invitación">
+                        <Alert variant="error" title={unknown_user ? 'Usuario no encontrado' : 'No pudimos aceptar la invitación'}>
                             {invitation_error}
+                            {unknown_user && ' Tu sesión ya no es válida, volvé a iniciar sesión.'}
                         </Alert>
                     )}
                 </div>

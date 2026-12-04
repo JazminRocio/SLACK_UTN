@@ -12,6 +12,24 @@ function normalizeEmail(email) {
     return typeof email === 'string' ? email.trim().toLowerCase() : ''
 }
 
+/*
+    El backend responde 404 "Usuario no encontrado" cuando el usuario del
+    token de sesion ya no existe (por ejemplo, una sesion vieja despues de
+    reiniciar la base de datos). La sesion guardada ya no sirve y hay que
+    volver al login para autenticarse con una cuenta valida.
+*/
+export function isUnknownUserError(error, status) {
+    return status === 404 && /usuario no encontrado/i.test(error ?? '')
+}
+
+export function clearStoredAuthToken() {
+    try {
+        localStorage.removeItem('auth_token')
+    } catch {
+        /* Si el navegador bloquea localStorage seguimos con el flujo normal. */
+    }
+}
+
 export function readInvitationParams(search_params) {
     const token = search_params?.get('inviteToken')
 

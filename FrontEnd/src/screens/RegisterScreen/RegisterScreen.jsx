@@ -8,7 +8,9 @@ import { getSafeRedirect } from '../../utils/redirect.js'
 import {
     buildInvitationAuthPath,
     clearPendingInvitation,
+    clearStoredAuthToken,
     getInvitationDestination,
+    isUnknownUserError,
     readInvitationParams,
     readPendingInvitation,
     savePendingInvitation
@@ -17,6 +19,8 @@ import AuthCard from '../../components/AuthCard/AuthCard.jsx'
 import AuthForm from '../../components/AuthForm/AuthForm.jsx'
 import Alert from '../../components/Alert/Alert.jsx'
 import InvitationNotice from '../../components/InvitationNotice/InvitationNotice.jsx'
+
+const REDIRECT_DELAY_MS = 2200
 
 function RegisterScreen() {
     const [searchParams] = useSearchParams()
@@ -36,6 +40,7 @@ function RegisterScreen() {
         loading: accepting_invitation,
         response: invitation_response,
         error: invitation_error,
+        error_status: invitation_error_status,
         sendRequest: sendInvitationRequest
     } = useRequest()
 
@@ -51,6 +56,7 @@ function RegisterScreen() {
 
     const show_error = Boolean(error) && !loading
     const show_success = Boolean(response) && !loading
+    const unknown_user = isUnknownUserError(invitation_error, invitation_error_status)
     const feedback_id = 'register-feedback'
 
     /*
@@ -82,6 +88,37 @@ function RegisterScreen() {
             )
         },
         [invitation_response, navigate]
+    )
+
+    /*
+        Si el token de sesion pertenece a un usuario que ya no existe,
+        descartamos esa sesion y volvemos al login conservando la invitacion
+        para poder aceptarla con una cuenta valida.
+    */
+    useEffect(
+        () => {
+            if (!unknown_user) {
+                return
+            }
+
+            clearStoredAuthToken()
+
+            const login_target = buildInvitationAuthPath(
+                '/login',
+                {
+                    token: invite_token,
+                    email: invite_email || formState.email
+                }
+            )
+
+            const timeout = setTimeout(
+                () => navigate(login_target, { replace: true }),
+                REDIRECT_DELAY_MS
+            )
+
+            return () => clearTimeout(timeout)
+        },
+        [unknown_user, invite_token, invite_email, formState.email, navigate]
     )
 
     /*
@@ -215,8 +252,9 @@ function RegisterScreen() {
                     )}
 
                     {invitation_error && !accepting_invitation && (
-                        <Alert variant="error" title="No pudimos aceptar la invitación">
+                        <Alert variant="error" title={unknown_user ? 'Usuario no encontrado' : 'No pudimos aceptar la invitación'}>
                             {invitation_error}
+                            {unknown_user && ' Tu sesión ya no es válida, te estamos redirigiendo al inicio de sesión.'}
                         </Alert>
                     )}
                 </div>

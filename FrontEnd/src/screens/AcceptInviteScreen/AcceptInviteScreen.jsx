@@ -7,7 +7,9 @@ import {
 } from '../../services/invitationService.js'
 import {
     buildInvitationAuthPath,
-    getInvitationDestination
+    clearStoredAuthToken,
+    getInvitationDestination,
+    isUnknownUserError
 } from '../../utils/invitation.js'
 import AuthCard from '../../components/AuthCard/AuthCard.jsx'
 import AuthForm from '../../components/AuthForm/AuthForm.jsx'
@@ -37,9 +39,11 @@ function AcceptInviteScreen() {
     const already_member = error_status === 409 &&
         /ya (fue aceptada|sos miembro|es miembro)/i.test(error ?? '')
 
+    const unknown_user = isUnknownUserError(error, error_status)
+
     const requires_login = !missing_token && (!authenticated || session_expired)
     const show_error = Boolean(error) && !loading && !success && !already_member && !session_expired
-    const show_action = Boolean(token) && authenticated && !success && !already_member && !session_expired
+    const show_action = Boolean(token) && authenticated && !success && !already_member && !session_expired && !unknown_user
 
     const accept_started = useRef(false)
     const verification_started = useRef(false)
@@ -66,6 +70,33 @@ function AcceptInviteScreen() {
             return () => clearTimeout(timeout)
         },
         [success, destination, navigate]
+    )
+
+    /*
+        Si la sesion guardada apunta a un usuario que ya no existe, la
+        descartamos y llevamos al login conservando la invitacion para que
+        se pueda aceptar despues de autenticarse.
+    */
+    useEffect(
+        () => {
+            if (!unknown_user) {
+                return
+            }
+
+            clearStoredAuthToken()
+
+            const login_target = token
+                ? buildInvitationAuthPath('/login', { token })
+                : '/login'
+
+            const timeout = setTimeout(
+                () => navigate(login_target, { replace: true }),
+                REDIRECT_DELAY_MS
+            )
+
+            return () => clearTimeout(timeout)
+        },
+        [unknown_user, token, navigate]
     )
 
     /*
@@ -165,6 +196,9 @@ function AcceptInviteScreen() {
     } else if (requires_login) {
         title = 'Te invitaron a un espacio de trabajo'
         subtitle = 'Iniciá sesión con la cuenta invitada para aceptar.'
+    } else if (unknown_user) {
+        title = 'Usuario no encontrado'
+        subtitle = 'Tu sesión ya no es válida. Te estamos llevando al inicio de sesión.'
     } else if (show_error) {
         title = 'No pudimos aceptar la invitación'
         subtitle = 'El enlace puede haber expirado o ya haber sido usado.'
@@ -177,7 +211,7 @@ function AcceptInviteScreen() {
     const login_path = `/login?redirect=${encoded_redirect}`
     const register_path = `/register?redirect=${encoded_redirect}`
 
-    const footer = requires_login || verification_error ? (
+    const footer = requires_login || verification_error || unknown_user ? (
         <>
             <p>
                 Para aceptar, <Link to={login_path}>iniciá sesión</Link> o{' '}
@@ -258,8 +292,9 @@ function AcceptInviteScreen() {
                 )}
 
                 {show_error && (
-                    <Alert variant="error" title="No pudimos aceptar la invitación">
+                    <Alert variant="error" title={unknown_user ? 'Usuario no encontrado' : 'No pudimos aceptar la invitación'}>
                         {error}
+                        {unknown_user && ' Tu sesión ya no es válida, te estamos redirigiendo al inicio de sesión.'}
                     </Alert>
                 )}
             </div>
